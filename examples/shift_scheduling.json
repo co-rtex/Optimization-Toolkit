@@ -1,0 +1,53 @@
+{
+  "understaff_penalty": 300,
+  "shifts": [
+    {
+      "name": "monday_morning",
+      "required_workers": 2
+    },
+    {
+      "name": "monday_evening",
+      "required_workers": 1
+    },
+    {
+      "name": "tuesday_morning",
+      "required_workers": 2
+    },
+    {
+      "name": "tuesday_evening",
+      "required_workers": 1
+    }
+  ],
+  "workers": [
+    {
+      "name": "alice",
+      "cost_per_shift": 95,
+      "max_shifts": 2,
+      "available": ["monday_morning", "monday_evening", "tuesday_morning"]
+    },
+    {
+      "name": "bob",
+      "cost_per_shift": 88,
+      "max_shifts": 2,
+      "available": ["monday_morning", "tuesday_morning", "tuesday_evening"]
+    },
+    {
+      "name": "carla",
+      "cost_per_shift": 92,
+      "max_shifts": 1,
+      "available": ["monday_morning", "monday_evening"]
+    },
+    {
+      "name": "diego",
+      "cost_per_shift": 90,
+      "max_shifts": 2,
+      "available": ["tuesday_morning", "tuesday_evening", "monday_evening"]
+    },
+    {
+      "name": "emilia",
+      "cost_per_shift": 102,
+      "max_shifts": 2,
+      "available": ["monday_morning", "tuesday_morning", "tuesday_evening"]
+    }
+  ]
+}

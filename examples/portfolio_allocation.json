@@ -1,0 +1,40 @@
+{
+  "risk_aversion": 0.35,
+  "assets": [
+    {
+      "name": "large_cap_equity",
+      "expected_return": 0.11,
+      "risk": 0.16,
+      "min_weight": 0.1,
+      "max_weight": 0.45
+    },
+    {
+      "name": "international_equity",
+      "expected_return": 0.09,
+      "risk": 0.14,
+      "min_weight": 0.0,
+      "max_weight": 0.35
+    },
+    {
+      "name": "fixed_income",
+      "expected_return": 0.05,
+      "risk": 0.06,
+      "min_weight": 0.15,
+      "max_weight": 0.5
+    },
+    {
+      "name": "real_assets",
+      "expected_return": 0.08,
+      "risk": 0.1,
+      "min_weight": 0.0,
+      "max_weight": 0.25
+    },
+    {
+      "name": "private_credit",
+      "expected_return": 0.1,
+      "risk": 0.12,
+      "min_weight": 0.0,
+      "max_weight": 0.3
+    }
+  ]
+}

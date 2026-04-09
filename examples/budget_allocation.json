@@ -1,0 +1,35 @@
+{
+  "budget": 100000,
+  "options": [
+    {
+      "name": "search_ads",
+      "expected_return": 1.35,
+      "min_allocation": 10000,
+      "max_allocation": 40000
+    },
+    {
+      "name": "social_media",
+      "expected_return": 1.08,
+      "min_allocation": 5000,
+      "max_allocation": 20000
+    },
+    {
+      "name": "email",
+      "expected_return": 0.92,
+      "min_allocation": 5000,
+      "max_allocation": 15000
+    },
+    {
+      "name": "events",
+      "expected_return": 1.16,
+      "min_allocation": 0,
+      "max_allocation": 25000
+    },
+    {
+      "name": "partnerships",
+      "expected_return": 1.22,
+      "min_allocation": 10000,
+      "max_allocation": 30000
+    }
+  ]
+}
