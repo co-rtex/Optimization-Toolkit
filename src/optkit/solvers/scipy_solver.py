@@ -25,7 +25,8 @@ class SciPySolver(Solver):
     def solve(self, problem: Problem, *, verbose: bool = False) -> SolveResult:
         if not isinstance(problem, ContinuousProblem):
             raise UnsupportedSolverError(
-                f"Solver '{self.name}' only supports continuous problems; received '{problem.name}'."
+                f"Solver '{self.name}' only supports continuous problems; "
+                f"received '{problem.name}'."
             )
 
         direction = -1.0 if problem.sense == "maximize" else 1.0
@@ -42,7 +43,9 @@ class SciPySolver(Solver):
 
         try:
             result, runtime_seconds = measure_runtime(run)
-        except Exception as exc:  # pragma: no cover - defensive guard around third-party library behavior
+        except (
+            Exception
+        ) as exc:  # pragma: no cover - defensive guard around third-party library behavior
             raise SolverExecutionError(f"SciPy solver execution failed: {exc}") from exc
 
         vector = np.asarray(result.x, dtype=float)

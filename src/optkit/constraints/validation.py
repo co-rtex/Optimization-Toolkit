@@ -76,11 +76,13 @@ def ensure_integer(value: Any, context: str, *, minimum: int | None = None) -> i
         raise InputValidationError(f"{context} must be an integer.")
     if minimum is not None and value < minimum:
         raise InputValidationError(f"{context} must be >= {minimum}.")
-    return value
+    return int(value)
 
 
 def validate_bounds(lower: float, upper: float, context: str) -> None:
     """Validate that numeric bounds are ordered correctly."""
 
     if lower > upper:
-        raise InputValidationError(f"{context} has invalid bounds: lower bound cannot exceed upper bound.")
+        raise InputValidationError(
+            f"{context} has invalid bounds: lower bound cannot exceed upper bound."
+        )

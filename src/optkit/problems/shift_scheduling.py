@@ -16,6 +16,7 @@ from optkit.constraints import (
     require_keys,
 )
 from optkit.exceptions import InputValidationError
+from optkit.models import OptimizationSense
 from optkit.problems.base import Problem
 
 
@@ -46,7 +47,7 @@ class ShiftSchedulingProblem(Problem):
     understaff_penalty: float
 
     name: ClassVar[str] = "shift_scheduling"
-    sense: ClassVar[str] = "minimize"
+    sense: ClassVar[OptimizationSense] = "minimize"
 
     @classmethod
     def from_dict(cls, payload: Mapping[str, Any]) -> "ShiftSchedulingProblem":
@@ -68,7 +69,9 @@ class ShiftSchedulingProblem(Problem):
             shifts.append(
                 Shift(
                     name=ensure_string(shift["name"], f"{context}.name"),
-                    required_workers=ensure_integer(shift["required_workers"], f"{context}.required_workers", minimum=1),
+                    required_workers=ensure_integer(
+                        shift["required_workers"], f"{context}.required_workers", minimum=1
+                    ),
                 )
             )
 
@@ -79,15 +82,23 @@ class ShiftSchedulingProblem(Problem):
             worker = ensure_mapping(raw_worker, context)
             require_keys(worker, ["name", "cost_per_shift", "max_shifts", "available"], context)
             availability = ensure_list(worker["available"], f"{context}.available")
-            available_shifts = {ensure_string(name, f"{context}.available[]") for name in availability}
+            available_shifts = {
+                ensure_string(name, f"{context}.available[]") for name in availability
+            }
             unknown_shifts = sorted(available_shifts - shift_names)
             if unknown_shifts:
-                raise InputValidationError(f"{context}.available references unknown shifts: {', '.join(unknown_shifts)}")
+                raise InputValidationError(
+                    f"{context}.available references unknown shifts: {', '.join(unknown_shifts)}"
+                )
             workers.append(
                 Worker(
                     name=ensure_string(worker["name"], f"{context}.name"),
-                    cost_per_shift=ensure_non_negative_number(worker["cost_per_shift"], f"{context}.cost_per_shift"),
-                    max_shifts=ensure_integer(worker["max_shifts"], f"{context}.max_shifts", minimum=1),
+                    cost_per_shift=ensure_non_negative_number(
+                        worker["cost_per_shift"], f"{context}.cost_per_shift"
+                    ),
+                    max_shifts=ensure_integer(
+                        worker["max_shifts"], f"{context}.max_shifts", minimum=1
+                    ),
                     available=available_shifts,
                 )
             )
@@ -103,7 +114,7 @@ class ShiftSchedulingProblem(Problem):
 
     @classmethod
     def supported_solvers(cls) -> tuple[str, ...]:
-        return ("greedy",)
+        return ("greedy", "pulp")
 
     def evaluate_solution(self, solution: Mapping[str, Any]) -> float:
         assignments_by_shift = self._normalize_assignments(solution)
@@ -112,7 +123,11 @@ class ShiftSchedulingProblem(Problem):
         understaffed_slots = 0
         for shift in self.shifts:
             assigned_workers = assignments_by_shift.get(shift.name, [])
-            total_cost += sum(worker_index[name].cost_per_shift for name in assigned_workers if name in worker_index)
+            total_cost += sum(
+                worker_index[name].cost_per_shift
+                for name in assigned_workers
+                if name in worker_index
+            )
             understaffed_slots += max(0, shift.required_workers - len(assigned_workers))
         return total_cost + self.understaff_penalty * understaffed_slots
 
@@ -135,18 +150,23 @@ class ShiftSchedulingProblem(Problem):
                     violations.append(f"Unknown worker in solution: '{worker_name}'.")
                     continue
                 if shift_name not in worker.available:
-                    violations.append(f"Worker '{worker_name}' is not available for shift '{shift_name}'.")
+                    violations.append(
+                        f"Worker '{worker_name}' is not available for shift '{shift_name}'."
+                    )
                 worker_loads[worker_name] += 1
 
         for worker in self.workers:
             if worker_loads[worker.name] > worker.max_shifts:
-                violations.append(f"Worker '{worker.name}' exceeds max shifts ({worker.max_shifts}).")
+                violations.append(
+                    f"Worker '{worker.name}' exceeds max shifts ({worker.max_shifts})."
+                )
 
         for shift in self.shifts:
             assigned_count = len(assignments_by_shift.get(shift.name, []))
             if assigned_count < shift.required_workers:
+                shortfall = shift.required_workers - assigned_count
                 violations.append(
-                    f"Shift '{shift.name}' is understaffed by {shift.required_workers - assigned_count} worker(s)."
+                    f"Shift '{shift.name}' is understaffed by {shortfall} worker(s)."
                 )
 
         return violations
@@ -202,7 +222,9 @@ class ShiftSchedulingProblem(Problem):
         if not isinstance(assignments, list):
             if allow_invalid:
                 return {}
-            raise InputValidationError("Shift scheduling solutions must include an 'assignments' list.")
+            raise InputValidationError(
+                "Shift scheduling solutions must include an 'assignments' list."
+            )
 
         normalized: dict[str, list[str]] = {}
         for index, raw_assignment in enumerate(assignments):
@@ -215,11 +237,17 @@ class ShiftSchedulingProblem(Problem):
             if not isinstance(shift_name, str):
                 if allow_invalid:
                     continue
-                raise InputValidationError(f"Assignment at index {index} must include a shift name.")
-            if not isinstance(workers, list) or any(not isinstance(worker, str) for worker in workers):
+                raise InputValidationError(
+                    f"Assignment at index {index} must include a shift name."
+                )
+            if not isinstance(workers, list) or any(
+                not isinstance(worker, str) for worker in workers
+            ):
                 if allow_invalid:
                     normalized[shift_name] = []
                     continue
-                raise InputValidationError(f"Assignment for shift '{shift_name}' must include a list of worker names.")
+                raise InputValidationError(
+                    f"Assignment for shift '{shift_name}' must include a list of worker names."
+                )
             normalized[shift_name] = list(workers)
         return normalized

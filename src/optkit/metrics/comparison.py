@@ -5,7 +5,9 @@ from __future__ import annotations
 from optkit.models import OptimizationSense, SolveResult
 
 
-def rank_results(results: list[SolveResult], sense: OptimizationSense, *, feasible_only: bool = False) -> list[SolveResult]:
+def rank_results(
+    results: list[SolveResult], sense: OptimizationSense, *, feasible_only: bool = False
+) -> list[SolveResult]:
     """Return results ordered by objective value."""
 
     pool = [result for result in results if result.feasible] if feasible_only else list(results)

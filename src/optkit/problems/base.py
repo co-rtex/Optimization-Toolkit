@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Mapping
-from typing import Any, Self
+from typing import Any, ClassVar, Self
 
 import numpy as np
 from numpy.typing import NDArray
@@ -15,8 +15,8 @@ from optkit.models import OptimizationSense
 class Problem(ABC):
     """Abstract base class for all optimization problems."""
 
-    name: str
-    sense: OptimizationSense
+    name: ClassVar[str]
+    sense: ClassVar[OptimizationSense]
 
     @classmethod
     @abstractmethod

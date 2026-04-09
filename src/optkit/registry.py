@@ -6,17 +6,23 @@ from collections.abc import Mapping
 from typing import Any
 
 from optkit.exceptions import InputValidationError
-from optkit.problems import BudgetAllocationProblem, PortfolioAllocationProblem, Problem, ShiftSchedulingProblem
-from optkit.solvers import GreedySolver, SciPySolver, Solver
+from optkit.problems import (
+    BudgetAllocationProblem,
+    PortfolioAllocationProblem,
+    Problem,
+    ShiftSchedulingProblem,
+)
+from optkit.solvers import GreedySolver, PuLPSolver, SciPySolver, Solver
 
-PROBLEM_REGISTRY = {
+PROBLEM_REGISTRY: dict[str, type[Problem]] = {
     "budget_allocation": BudgetAllocationProblem,
     "portfolio_allocation": PortfolioAllocationProblem,
     "shift_scheduling": ShiftSchedulingProblem,
 }
 
-SOLVER_REGISTRY = {
+SOLVER_REGISTRY: dict[str, type[Solver]] = {
     "greedy": GreedySolver,
+    "pulp": PuLPSolver,
     "scipy": SciPySolver,
 }
 
@@ -40,7 +46,9 @@ def get_problem_class(name: str) -> type[Problem]:
         return PROBLEM_REGISTRY[name]
     except KeyError as exc:
         available = ", ".join(list_problem_names())
-        raise InputValidationError(f"Unknown problem '{name}'. Available problems: {available}") from exc
+        raise InputValidationError(
+            f"Unknown problem '{name}'. Available problems: {available}"
+        ) from exc
 
 
 def build_problem(name: str, payload: Mapping[str, Any]) -> Problem:
@@ -57,5 +65,7 @@ def get_solver(name: str) -> Solver:
         solver_class = SOLVER_REGISTRY[name]
     except KeyError as exc:
         available = ", ".join(list_solver_names())
-        raise InputValidationError(f"Unknown solver '{name}'. Available solvers: {available}") from exc
+        raise InputValidationError(
+            f"Unknown solver '{name}'. Available solvers: {available}"
+        ) from exc
     return solver_class()

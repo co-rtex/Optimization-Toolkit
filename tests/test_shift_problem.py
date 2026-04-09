@@ -12,7 +12,12 @@ def test_shift_problem_objective_and_constraints() -> None:
                 {"name": "evening", "required_workers": 1},
             ],
             "workers": [
-                {"name": "alice", "cost_per_shift": 100, "max_shifts": 2, "available": ["morning", "evening"]},
+                {
+                    "name": "alice",
+                    "cost_per_shift": 100,
+                    "max_shifts": 2,
+                    "available": ["morning", "evening"],
+                },
                 {"name": "bob", "cost_per_shift": 80, "max_shifts": 1, "available": ["morning"]},
             ],
         }

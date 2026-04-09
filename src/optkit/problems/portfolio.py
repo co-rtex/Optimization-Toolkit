@@ -19,6 +19,7 @@ from optkit.constraints import (
     validate_bounds,
 )
 from optkit.exceptions import InputValidationError
+from optkit.models import OptimizationSense
 from optkit.problems.base import ContinuousProblem
 from optkit.problems.utils import fill_to_total
 
@@ -42,17 +43,21 @@ class PortfolioAllocationProblem(ContinuousProblem):
     risk_aversion: float
 
     name: ClassVar[str] = "portfolio_allocation"
-    sense: ClassVar[str] = "maximize"
+    sense: ClassVar[OptimizationSense] = "maximize"
 
     @classmethod
     def from_dict(cls, payload: Mapping[str, Any]) -> "PortfolioAllocationProblem":
         payload = ensure_mapping(payload, "portfolio_allocation")
         require_keys(payload, ["assets"], "portfolio_allocation")
 
-        risk_aversion = ensure_non_negative_number(payload.get("risk_aversion", 0.25), "portfolio_allocation.risk_aversion")
+        risk_aversion = ensure_non_negative_number(
+            payload.get("risk_aversion", 0.25), "portfolio_allocation.risk_aversion"
+        )
         asset_payloads = ensure_list(payload["assets"], "portfolio_allocation.assets")
         if not asset_payloads:
-            raise InputValidationError("portfolio_allocation.assets must contain at least one asset.")
+            raise InputValidationError(
+                "portfolio_allocation.assets must contain at least one asset."
+            )
 
         assets: list[Asset] = []
         for index, raw_asset in enumerate(asset_payloads):
@@ -62,8 +67,12 @@ class PortfolioAllocationProblem(ContinuousProblem):
             name = ensure_string(asset["name"], f"{context}.name")
             expected_return = ensure_number(asset["expected_return"], f"{context}.expected_return")
             risk = ensure_non_negative_number(asset["risk"], f"{context}.risk")
-            min_weight = ensure_number(asset.get("min_weight", 0.0), f"{context}.min_weight", minimum=0.0, maximum=1.0)
-            max_weight = ensure_number(asset.get("max_weight", 1.0), f"{context}.max_weight", minimum=0.0, maximum=1.0)
+            min_weight = ensure_number(
+                asset.get("min_weight", 0.0), f"{context}.min_weight", minimum=0.0, maximum=1.0
+            )
+            max_weight = ensure_number(
+                asset.get("max_weight", 1.0), f"{context}.max_weight", minimum=0.0, maximum=1.0
+            )
             validate_bounds(min_weight, max_weight, context)
             assets.append(
                 Asset(
@@ -101,8 +110,13 @@ class PortfolioAllocationProblem(ContinuousProblem):
         return expected_return - risk_penalty
 
     def vector_to_solution(self, vector: NDArray[np.float64]) -> dict[str, Any]:
-        weights = {asset.name: round(float(value), 6) for asset, value in zip(self.assets, vector, strict=True)}
-        expected_return = float(np.dot(vector, np.array([asset.expected_return for asset in self.assets], dtype=float)))
+        weights = {
+            asset.name: round(float(value), 6)
+            for asset, value in zip(self.assets, vector, strict=True)
+        }
+        expected_return = float(
+            np.dot(vector, np.array([asset.expected_return for asset in self.assets], dtype=float))
+        )
         risk_penalty = self.risk_aversion * float(
             np.dot(np.array([asset.risk for asset in self.assets], dtype=float), np.square(vector))
         )

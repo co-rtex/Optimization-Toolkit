@@ -19,6 +19,7 @@ from optkit.constraints import (
     validate_bounds,
 )
 from optkit.exceptions import InputValidationError
+from optkit.models import OptimizationSense
 from optkit.problems.base import ContinuousProblem
 from optkit.problems.utils import fill_to_total
 
@@ -41,7 +42,7 @@ class BudgetAllocationProblem(ContinuousProblem):
     budget: float
 
     name: ClassVar[str] = "budget_allocation"
-    sense: ClassVar[str] = "maximize"
+    sense: ClassVar[OptimizationSense] = "maximize"
 
     @classmethod
     def from_dict(cls, payload: Mapping[str, Any]) -> "BudgetAllocationProblem":
@@ -51,7 +52,9 @@ class BudgetAllocationProblem(ContinuousProblem):
         budget = ensure_number(payload["budget"], "budget_allocation.budget", minimum=0.0)
         option_payloads = ensure_list(payload["options"], "budget_allocation.options")
         if not option_payloads:
-            raise InputValidationError("budget_allocation.options must contain at least one option.")
+            raise InputValidationError(
+                "budget_allocation.options must contain at least one option."
+            )
 
         options: list[BudgetOption] = []
         for index, raw_option in enumerate(option_payloads):
@@ -60,8 +63,12 @@ class BudgetAllocationProblem(ContinuousProblem):
             require_keys(option, ["name", "expected_return"], context)
             name = ensure_string(option["name"], f"{context}.name")
             expected_return = ensure_number(option["expected_return"], f"{context}.expected_return")
-            min_allocation = ensure_non_negative_number(option.get("min_allocation", 0.0), f"{context}.min_allocation")
-            max_allocation = ensure_number(option.get("max_allocation", budget), f"{context}.max_allocation", minimum=0.0)
+            min_allocation = ensure_non_negative_number(
+                option.get("min_allocation", 0.0), f"{context}.min_allocation"
+            )
+            max_allocation = ensure_number(
+                option.get("max_allocation", budget), f"{context}.max_allocation", minimum=0.0
+            )
             validate_bounds(min_allocation, max_allocation, context)
             options.append(
                 BudgetOption(

@@ -1,8 +1,13 @@
 """Public package surface for the optkit framework."""
 
 from optkit.exceptions import InputValidationError, SolverExecutionError, UnsupportedSolverError
-from optkit.models import ComparisonReport, SolveResult
-from optkit.problems import BudgetAllocationProblem, PortfolioAllocationProblem, Problem, ShiftSchedulingProblem
+from optkit.models import ComparisonReport, SolveResult, SolverFailure
+from optkit.problems import (
+    BudgetAllocationProblem,
+    PortfolioAllocationProblem,
+    Problem,
+    ShiftSchedulingProblem,
+)
 from optkit.registry import (
     PROBLEM_REGISTRY,
     SOLVER_REGISTRY,
@@ -12,7 +17,7 @@ from optkit.registry import (
     list_problem_names,
     list_solver_names,
 )
-from optkit.solvers import GreedySolver, SciPySolver, Solver
+from optkit.solvers import GreedySolver, PuLPSolver, SciPySolver, Solver
 
 __all__ = [
     "BudgetAllocationProblem",
@@ -22,12 +27,14 @@ __all__ = [
     "PortfolioAllocationProblem",
     "PROBLEM_REGISTRY",
     "Problem",
+    "PuLPSolver",
     "SOLVER_REGISTRY",
     "SciPySolver",
     "ShiftSchedulingProblem",
     "SolveResult",
     "Solver",
     "SolverExecutionError",
+    "SolverFailure",
     "UnsupportedSolverError",
     "build_problem",
     "get_problem_class",

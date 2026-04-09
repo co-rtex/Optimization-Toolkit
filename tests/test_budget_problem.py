@@ -8,8 +8,18 @@ def test_budget_objective_and_feasibility() -> None:
         {
             "budget": 100,
             "options": [
-                {"name": "alpha", "expected_return": 2.0, "min_allocation": 0, "max_allocation": 70},
-                {"name": "beta", "expected_return": 1.0, "min_allocation": 10, "max_allocation": 100},
+                {
+                    "name": "alpha",
+                    "expected_return": 2.0,
+                    "min_allocation": 0,
+                    "max_allocation": 70,
+                },
+                {
+                    "name": "beta",
+                    "expected_return": 1.0,
+                    "min_allocation": 10,
+                    "max_allocation": 100,
+                },
             ],
         }
     )
@@ -30,7 +40,12 @@ def test_budget_feasibility_catches_total_budget_mismatch() -> None:
         {
             "budget": 50,
             "options": [
-                {"name": "alpha", "expected_return": 1.2, "min_allocation": 0, "max_allocation": 50},
+                {
+                    "name": "alpha",
+                    "expected_return": 1.2,
+                    "min_allocation": 0,
+                    "max_allocation": 50,
+                },
                 {"name": "beta", "expected_return": 0.9, "min_allocation": 0, "max_allocation": 50},
             ],
         }

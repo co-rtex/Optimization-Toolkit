@@ -10,7 +10,12 @@ import numpy as np
 from optkit.exceptions import SolverExecutionError, UnsupportedSolverError
 from optkit.metrics import measure_runtime
 from optkit.models import SolveResult
-from optkit.problems import BudgetAllocationProblem, PortfolioAllocationProblem, Problem, ShiftSchedulingProblem
+from optkit.problems import (
+    BudgetAllocationProblem,
+    PortfolioAllocationProblem,
+    Problem,
+    ShiftSchedulingProblem,
+)
 from optkit.solvers.base import Solver
 
 
@@ -20,11 +25,15 @@ class GreedySolver(Solver):
     name = "greedy"
 
     def supports(self, problem: Problem) -> bool:
-        return isinstance(problem, (BudgetAllocationProblem, PortfolioAllocationProblem, ShiftSchedulingProblem))
+        return isinstance(
+            problem, (BudgetAllocationProblem, PortfolioAllocationProblem, ShiftSchedulingProblem)
+        )
 
     def solve(self, problem: Problem, *, verbose: bool = False) -> SolveResult:
         if not self.supports(problem):
-            raise UnsupportedSolverError(f"Solver '{self.name}' does not support problem '{problem.name}'.")
+            raise UnsupportedSolverError(
+                f"Solver '{self.name}' does not support problem '{problem.name}'."
+            )
 
         def run() -> dict[str, Any]:
             if isinstance(problem, BudgetAllocationProblem):
@@ -79,7 +88,10 @@ class GreedySolver(Solver):
         remaining = 1.0 - float(np.sum(vector))
         ranked_indices = sorted(
             range(len(problem.assets)),
-            key=lambda index: problem.assets[index].expected_return - problem.risk_aversion * problem.assets[index].risk,
+            key=lambda index: (
+                problem.assets[index].expected_return
+                - problem.risk_aversion * problem.assets[index].risk
+            ),
             reverse=True,
         )
         for index in ranked_indices:
@@ -104,9 +116,14 @@ class GreedySolver(Solver):
                 (
                     worker
                     for worker in problem.workers
-                    if shift.name in worker.available and worker_loads[worker.name] < worker.max_shifts
+                    if shift.name in worker.available
+                    and worker_loads[worker.name] < worker.max_shifts
                 ),
-                key=lambda worker: (worker.cost_per_shift, worker.max_shifts - worker_loads[worker.name], worker.name),
+                key=lambda worker: (
+                    worker.cost_per_shift,
+                    worker.max_shifts - worker_loads[worker.name],
+                    worker.name,
+                ),
             )
             for worker in candidates:
                 if len(assignments[shift.name]) >= shift.required_workers:
