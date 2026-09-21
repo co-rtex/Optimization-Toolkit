@@ -1,139 +1,105 @@
 # optkit
 
-[![CI](https://github.com/co-rtex/Optimization-Toolkit/actions/workflows/ci.yml/badge.svg)](https://github.com/co-rtex/Optimization-Toolkit/actions/workflows/ci.yml)
+[![CI](https://github.com/co-rtex/Optimization-Toolkit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/co-rtex/Optimization-Toolkit/actions/workflows/ci.yml?query=branch%3Amain)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-`optkit` is a production-style Python mini-framework for modeling, solving, validating, and comparing optimization problems through a reusable API and a polished CLI.
+**A typed Python framework and CLI for modeling, validating, solving, and comparing continuous and discrete optimization problems.**
 
-The project is designed to look like a serious engineering artifact rather than a one-off notebook:
+`optkit` provides reusable problem and solver contracts instead of coupling each optimization model to a one-off script. Bundled examples cover budget allocation, portfolio allocation, and shift scheduling across heuristic, nonlinear, and mixed-integer backends.
 
-- reusable problem and solver abstractions
-- continuous and discrete optimization under one framework
-- interchangeable heuristic and exact solver backends
-- JSON-driven CLI workflows with report export
-- typed result and failure models
-- automated tests, linting, type checks, and CI
+## Why It Exists
 
-## Why This Project Exists
+Optimization code often mixes input parsing, constraints, solver setup, validation, and reporting in one file. That makes it hard to compare methods, explain failures, or add a new problem without rewriting the surrounding workflow.
 
-Optimization work often begins as a single script tightly coupled to one dataset and one algorithm. `optkit` shows how to turn that kind of work into a maintainable toolkit with:
+`optkit` separates those responsibilities so a problem can declare its objective and constraints once, then run through compatible solvers with consistent feasibility checks and output contracts.
 
-- explicit interfaces
-- robust input validation
-- solver comparison and diagnostics
-- CLI ergonomics
-- extensible package structure
+## Key Features
 
-It is meant to demonstrate resume-quality engineering in mathematical modeling, software design, and developer experience.
-
-## Features
-
-- Shared `Problem` and `Solver` abstractions
-- Greedy, SciPy, and PuLP solver backends
-- Continuous problems and discrete scheduling in one package
+- Shared `Problem`, `ContinuousProblem`, and `Solver` abstractions
+- Typed success and failure models
+- Greedy baselines, SciPy SLSQP, and PuLP/CBC backends
+- Continuous allocation and discrete scheduling problems in one package
 - Feasibility-aware solver comparison with partial-failure reporting
-- `validate`, `solve`, and `compare` CLI flows
-- Human-readable console output and JSON output for automation
-- JSON report export with `--output-file`
-- CI quality gates using GitHub Actions, `ruff`, `mypy`, and `pytest`
+- JSON-driven `validate`, `solve`, and `compare` commands
+- Human-readable tables and machine-readable JSON reports
+- Extension points for new problem types and solver implementations
+- CI across Python 3.11, 3.12, and 3.13 with Ruff, mypy, and pytest
 
-## Supported Problem Types
+## Architecture
 
-### Budget Allocation
+```mermaid
+flowchart TD
+    Input[JSON input] --> Registry[Problem registry]
+    Registry --> Problem[Typed problem model]
+    Problem --> Solvers[Compatible solver backends]
+    Solvers --> Validation[Feasibility and objective checks]
+    Validation --> Report[Comparison report]
+    Report --> CLI[Table or JSON output]
+```
 
-Allocate a fixed budget across options to maximize expected return while respecting per-option lower and upper bounds.
+| Package | Responsibility |
+| --- | --- |
+| `optkit.problems` | Parse inputs, define objectives, expose constraints, and validate solutions |
+| `optkit.solvers` | Implement heuristic, nonlinear, and MILP backends |
+| `optkit.constraints` | Reusable validation helpers |
+| `optkit.runner` | Orchestrate single-solver and comparison workflows |
+| `optkit.metrics` | Runtime and comparison metadata |
+| `optkit.io` | Load JSON inputs |
+| `optkit.cli` | Expose stable command-line workflows |
 
-### Portfolio Allocation
+## Supported Problems
 
-Allocate asset weights to maximize a simple risk-adjusted return objective under full-investment and per-asset bound constraints.
+| Problem | Goal | Compatible backends |
+| --- | --- | --- |
+| Budget allocation | Maximize expected return within per-option bounds and a total budget | `greedy`, `scipy` |
+| Portfolio allocation | Maximize a simple risk-adjusted objective under weight constraints | `greedy`, `scipy` |
+| Shift scheduling | Minimize labor cost plus understaffing penalties under availability limits | `greedy`, `pulp` |
 
-### Shift Scheduling
+The greedy backend provides a fast baseline. SciPy uses constrained SLSQP for continuous models, while PuLP/CBC solves the discrete scheduling model as a mixed-integer program.
 
-Assign workers to shifts while minimizing labor cost plus understaffing penalty, subject to worker availability and max-shift constraints.
+## Tech Stack
 
-## Solver Backends
-
-### `greedy`
-
-A lightweight heuristic solver that supports all bundled problems. It is useful for fast baselines and quick what-if exploration.
-
-### `scipy`
-
-A constrained continuous optimizer powered by SciPy SLSQP. It supports:
-
-- `budget_allocation`
-- `portfolio_allocation`
-
-### `pulp`
-
-An exact mixed-integer linear programming backend powered by PuLP and CBC. It currently supports:
-
-- `shift_scheduling`
-
-## Architecture Overview
-
-The package uses a `src` layout and separates concerns by responsibility:
-
-- `src/optkit/problems/`: base abstractions and concrete problem implementations
-- `src/optkit/solvers/`: solver interfaces and concrete backends
-- `src/optkit/constraints/`: reusable validation helpers
-- `src/optkit/metrics/`: runtime and comparison helpers
-- `src/optkit/io/`: JSON loading utilities
-- `src/optkit/runner.py`: orchestration for solve and compare flows
-- `src/optkit/cli.py`: Typer-powered command line interface
-- `examples/`: sample JSON inputs
-- `tests/`: unit, integration, and CLI coverage
-- `.github/workflows/ci.yml`: CI quality gates
-
-Core public abstractions:
-
-- `Problem`
-- `ContinuousProblem`
-- `Solver`
-- `SolveResult`
-- `SolverFailure`
-- `ComparisonReport`
+- Python 3.11+
+- NumPy and SciPy
+- PuLP with CBC
+- Typer
+- pytest, mypy, and Ruff
+- GitHub Actions
 
 ## Installation
 
-Create or activate a Python 3.11+ environment, then install the package in editable mode:
-
 ```bash
-python3 -m pip install -e '.[dev]'
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -e '.[dev]'
 ```
 
-## CLI Usage
+## CLI Examples
 
-List supported problems:
+Inspect available models and solvers:
 
 ```bash
 optkit list-problems
-```
-
-List available solvers:
-
-```bash
 optkit list-solvers
 ```
 
-Validate a problem input before solving:
+Validate an input before solving:
 
 ```bash
-optkit validate budget_allocation --input examples/budget_allocation.json
+optkit validate budget_allocation \
+  --input examples/budget_allocation.json
 ```
 
-Solve a budget allocation instance with SciPy:
+Solve with a specific backend:
 
 ```bash
-optkit solve budget_allocation --input examples/budget_allocation.json --solver scipy
+optkit solve budget_allocation \
+  --input examples/budget_allocation.json \
+  --solver scipy
 ```
 
-Compare portfolio solvers:
-
-```bash
-optkit compare portfolio_allocation --input examples/portfolio_allocation.json --solver greedy --solver scipy
-```
-
-Export a machine-readable comparison report:
+Compare compatible solvers and export a report:
 
 ```bash
 optkit compare shift_scheduling \
@@ -144,13 +110,7 @@ optkit compare shift_scheduling \
   --output-file shift-report.json
 ```
 
-Run the package as a module:
-
-```bash
-python3 -m optkit list-solvers
-```
-
-## Python API Example
+## Python API
 
 ```python
 from optkit.io import load_json_file
@@ -166,107 +126,23 @@ print(best.solver_name if best else "no feasible result")
 print(report.to_dict())
 ```
 
-## Output Contracts
+## Output Contract
 
-- `--output table` prints human-readable summaries
-- `--output json` emits structured JSON payloads
-- `--output-file` is supported only with `--output json`
-- `compare` returns a partial report even if some registered solvers fail
-- `compare` exits with code `1` only when every requested solver attempt fails
+- `--output table` prints a human-readable summary.
+- `--output json` emits structured output for automation.
+- `--output-file` is available with JSON output.
+- `compare` preserves successful results when one requested solver fails.
+- `compare` exits with code `1` only when every requested solver attempt fails.
 
-## Benchmark Snapshot
+## Adding a Problem
 
-Illustrative results from the bundled examples on this machine. Runtime numbers are machine-dependent and should be treated as directional, not contractual.
-
-| Problem | Solver | Objective | Feasible | Runtime (s) |
-| --- | --- | ---: | :---: | ---: |
-| budget_allocation | greedy | 123800.00000 | yes | 0.00009 |
-| budget_allocation | scipy | 123800.00000 | yes | 0.01571 |
-| portfolio_allocation | greedy | 0.07906 | yes | 0.00011 |
-| portfolio_allocation | scipy | 0.08129 | yes | 0.00776 |
-| shift_scheduling | greedy | 550.00000 | yes | 0.00005 |
-| shift_scheduling | pulp | 543.00000 | yes | 0.92584 |
-
-## Example Input Shapes
-
-### Budget Allocation
-
-```json
-{
-  "budget": 100000,
-  "options": [
-    {
-      "name": "search_ads",
-      "expected_return": 1.35,
-      "min_allocation": 10000,
-      "max_allocation": 40000
-    }
-  ]
-}
-```
-
-### Portfolio Allocation
-
-```json
-{
-  "risk_aversion": 0.35,
-  "assets": [
-    {
-      "name": "large_cap_equity",
-      "expected_return": 0.11,
-      "risk": 0.16,
-      "min_weight": 0.1,
-      "max_weight": 0.45
-    }
-  ]
-}
-```
-
-### Shift Scheduling
-
-```json
-{
-  "understaff_penalty": 300,
-  "shifts": [
-    {
-      "name": "monday_morning",
-      "required_workers": 2
-    }
-  ],
-  "workers": [
-    {
-      "name": "alice",
-      "cost_per_shift": 95,
-      "max_shifts": 2,
-      "available": ["monday_morning"]
-    }
-  ]
-}
-```
-
-## Adding a New Problem
-
-To plug a new problem type into the framework:
-
-1. Create a new problem class under `src/optkit/problems/`.
-2. Implement `from_dict()`, `supported_solvers()`, `evaluate_solution()`, `describe_solution()`, and `constraint_violations()`.
-3. If the problem is continuous, subclass `ContinuousProblem` and add vector conversion, bounds, initial guess, and SciPy constraints.
+1. Add a problem class under `src/optkit/problems/`.
+2. Implement input parsing, supported solvers, objective evaluation, solution description, and constraint validation.
+3. For continuous problems, implement vector conversion, bounds, an initial guess, and SciPy constraints.
 4. Register the problem in `src/optkit/registry.py`.
-5. Add example input data and tests covering parsing, feasibility, solver execution, and CLI behavior.
-
-## Quality Gates
-
-The repository includes automated checks for:
-
-- `ruff check .`
-- `mypy src`
-- `pytest`
-
-The same commands run in GitHub Actions on Python `3.11`, `3.12`, and `3.13`.
+5. Add example data and tests for parsing, feasibility, solver behavior, and the CLI.
 
 ## Testing
-
-Run the full local quality suite with:
 
 ```bash
 ruff check .
@@ -274,17 +150,32 @@ mypy src
 pytest
 ```
 
-## Design Notes
+The suite covers problem parsing and validation, solver behavior, comparison semantics, JSON and table output, file export, failure handling, and CLI commands.
 
-- JSON is the first-class input format for the current toolkit.
-- Problem classes own objective direction through `sense = "maximize" | "minimize"`.
-- Comparison reports distinguish successful solver runs from failed solver attempts.
-- Shift scheduling now includes both a fast heuristic baseline and an exact MILP backend.
+## Project Status
 
-## Future Extensions
+Version `0.1.0` includes the reusable framework, three problem types, three solver backends, CLI workflows, tests, and CI configuration.
 
-- Add more exact discrete problem types
-- Support YAML configuration files
-- Add richer visualization and benchmarking utilities
-- Introduce routing, knapsack, or capacity-planning examples
-- Extend JSON reports with more solver diagnostics and provenance
+Potential extensions include additional discrete models, YAML inputs, richer solver diagnostics, visualizations, and routing or capacity-planning examples.
+
+## Repository Layout
+
+```text
+.
+├── examples/              # JSON inputs for bundled problems
+├── src/optkit/
+│   ├── constraints/       # Shared feasibility helpers
+│   ├── io/                # Input loading
+│   ├── metrics/           # Runtime and comparison metadata
+│   ├── problems/          # Problem contracts and implementations
+│   ├── solvers/           # Solver contracts and backends
+│   ├── cli.py             # Typer CLI
+│   ├── registry.py        # Problem and solver registration
+│   └── runner.py          # Solve and comparison orchestration
+├── tests/                 # Unit and CLI tests
+└── pyproject.toml         # Package and quality-tool configuration
+```
+
+## License
+
+[MIT](LICENSE)
